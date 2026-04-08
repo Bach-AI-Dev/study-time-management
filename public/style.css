@@ -1,0 +1,567 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    color: #e6edf3;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* ===== APP CONTAINER ===== */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: #0d1117;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+    background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(31, 110, 235, 0.3);
+    border-bottom: 2px solid #58a6ff;
+}
+
+.header-left h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.status-indicator {
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.status-indicator.online {
+    color: #3fb950;
+}
+
+.status-indicator.offline {
+    color: #f85149;
+}
+
+.header-right {
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ===== MAIN CONTENT ===== */
+.app-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* ===== LEFT PANEL: TASKS ===== */
+.left-panel {
+    flex: 0 0 400px;
+    padding: 20px;
+    border-right: 1px solid #30363d;
+    overflow-y: auto;
+    background: #161b22;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.panel-header h2 {
+    font-size: 20px;
+    color: #58a6ff;
+}
+
+.task-counter {
+    background: #30363d;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8b949e;
+}
+
+.tasks-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+}
+
+.loading {
+    text-align: center;
+    color: #8b949e;
+    padding: 40px 20px;
+    font-size: 16px;
+}
+
+.task-item {
+    background: #0d1117;
+    border: 2px solid #30363d;
+    border-radius: 8px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.task-item:hover {
+    background: #1c2128;
+    border-color: #58a6ff;
+    box-shadow: 0 0 15px rgba(88, 166, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.task-item.active {
+    background: #1f6feb;
+    border-color: #79c0ff;
+    box-shadow: 0 0 20px rgba(31, 110, 235, 0.4);
+}
+
+.task-item.completed {
+    background: #238636;
+    border-color: #3fb950;
+    opacity: 0.7;
+}
+
+.task-item.completed .task-name {
+    text-decoration: line-through;
+    color: #8b949e;
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.task-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: #e6edf3;
+}
+
+.task-status {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #30363d;
+    color: #8b949e;
+    font-weight: 600;
+}
+
+.task-item.active .task-status {
+    background: #58a6ff;
+    color: #0d1117;
+}
+
+.task-item.completed .task-status {
+    background: #3fb950;
+    color: white;
+}
+
+.progress-container {
+    margin-bottom: 8px;
+}
+
+.progress-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: #30363d;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #58a6ff, #1f6feb);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.task-item.completed .progress-bar {
+    background: linear-gradient(90deg, #3fb950, #238636);
+    width: 100%;
+}
+
+.task-time {
+    font-size: 12px;
+    color: #8b949e;
+    display: flex;
+    justify-content: space-between;
+}
+
+.start-btn {
+    width: 100%;
+    padding: 8px;
+    margin-top: 10px;
+    background: #238636;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.3s ease;
+}
+
+.start-btn:hover:not(:disabled) {
+    background: #2ea043;
+    box-shadow: 0 0 12px rgba(56, 213, 72, 0.3);
+}
+
+.start-btn:disabled {
+    background: #30363d;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.task-item.active .start-btn {
+    background: #da3633;
+}
+
+.task-item.active .start-btn:hover {
+    background: #f85149;
+}
+
+/* ===== RIGHT PANEL ===== */
+.right-panel {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: linear-gradient(135deg, #0d1117 0%, #1c2128 100%);
+}
+
+/* ===== TIMER SECTION ===== */
+.timer-section {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.current-task-name {
+    font-size: 24px;
+    color: #8b949e;
+    margin-bottom: 30px;
+    min-height: 40px;
+    font-weight: 500;
+}
+
+.timer-display {
+    font-size: 120px;
+    font-weight: 700;
+    color: #58a6ff;
+    text-shadow: 0 0 30px rgba(88, 166, 255, 0.5);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 8px;
+    margin-bottom: 30px;
+    line-height: 1;
+}
+
+.timer-display.warning {
+    color: #f85149;
+    text-shadow: 0 0 30px rgba(248, 81, 73, 0.5);
+    animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.timer-progress {
+    width: 300px;
+    height: 8px;
+    background: #30363d;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #58a6ff, #1f6feb);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* ===== STATUS SECTION ===== */
+.status-section {
+    margin-bottom: 50px;
+}
+
+.status-box {
+    background: #161b22;
+    border: 2px solid #30363d;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    min-width: 300px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.status-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.status-text {
+    font-size: 20px;
+    font-weight: 600;
+    color: #e6edf3;
+}
+
+.status-box.focus {
+    border-color: #3fb950;
+    background: rgba(56, 213, 72, 0.1);
+}
+
+.status-box.focus .status-icon {
+    animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.status-box.distraction {
+    border-color: #f85149;
+    background: rgba(248, 81, 73, 0.1);
+}
+
+.status-box.distraction .status-icon {
+    animation: shake 0.3s infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* ===== CONTROLS ===== */
+.controls-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 50px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-icon {
+    font-size: 18px;
+}
+
+.btn-primary {
+    background: #58a6ff;
+    color: #0d1117;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #79c0ff;
+    box-shadow: 0 0 15px rgba(88, 166, 255, 0.3);
+}
+
+.btn-success {
+    background: #238636;
+    color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+    background: #2ea043;
+    box-shadow: 0 0 15px rgba(56, 213, 72, 0.3);
+}
+
+.btn-danger {
+    background: #da3633;
+    color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #f85149;
+    box-shadow: 0 0 15px rgba(248, 81, 73, 0.3);
+}
+
+.btn:disabled {
+    background: #30363d;
+    color: #8b949e;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* ===== STATS SECTION ===== */
+.stats-section {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 8px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #58a6ff;
+}
+
+/* ===== WARNING OVERLAY ===== */
+.warning-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(248, 81, 73, 0.2);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.warning-overlay.active {
+    display: flex;
+}
+
+.warning-box {
+    background: linear-gradient(135deg, #f85149 0%, #da3633 100%);
+    color: white;
+    padding: 50px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(248, 81, 73, 0.8);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.warning-icon {
+    font-size: 72px;
+    margin-bottom: 20px;
+    animation: shake 0.3s infinite;
+}
+
+.warning-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.warning-message {
+    font-size: 18px;
+    margin-bottom: 20px;
+    opacity: 0.95;
+}
+
+.warning-pulse {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    margin: 20px auto;
+    animation: blink 0.6s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ===== NOTIFICATION ===== */
+.notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #238636;
+    color: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translateY(100px);
+    transition: all 0.3s ease;
+    z-index: 999;
+    max-width: 300px;
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.notification.error {
+    background: #f85149;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0d1117;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #484f58;
+}
