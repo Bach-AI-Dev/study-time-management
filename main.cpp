@@ -201,22 +201,84 @@ int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
     
-    // Load dữ liệu từ file
-    ds_nhiemvu = doc_file();
-    if (ds_nhiemvu.empty()) {
-        cerr << "Loi: Khong tim thay hoac file nhiemvu.csv trong!\n";
-        Sleep(3000);
+    cout << "========== DEBUG INFO ==========" << endl;
+    cout << "Dang tai nhiem vu..." << endl;
+    
+    ifstream check("nhiemvu.csv");
+    if (!check.is_open()) {
+        cerr << "[ERROR] File nhiemvu.csv khong ton tai!" << endl;
+        Sleep(5000);
         return 1;
     }
+    check.close();
+    
+    ds_nhiemvu = doc_file();
+    
+    cout << "So nhiem vu da load: " << ds_nhiemvu.size() << endl;
+    
+    if (ds_nhiemvu.empty()) {
+        cerr << "[ERROR] Khong tim thay nhiem vu nao!" << endl;
+        Sleep(5000);
+        return 1;
+    }
+    
+    cout << "Danh sach nhiem vu:" << endl;
+    for (int i = 0; i < (int)ds_nhiemvu.size(); i++) {
+        cout << "  [" << i << "] " << ds_nhiemvu[i].ten 
+             << " - " << ds_nhiemvu[i].thoi_gian_giay << "s" << endl;
+    }
+    cout << "===============================" << endl;
 
-    // Khởi động thread kiểm tra xao nhãng
     thread checker_thread(thread_kiem_tra_xao_nhang);
     checker_thread.detach();
 
-    // Tạo HTTP Server
     httplib::Server svr;
 
-    // Endpoint: Lấy danh sách nhiệm vụ
+    // ===== CORS + Static Files =====
+    svr.set_default_headers({
+        { "Access-Control-Allow-Origin", "*" },
+        { "Access-Control-Allow-Methods", "GET, POST, OPTIONS" },
+        { "Access-Control-Allow-Headers", "Content-Type" }
+    });
+
+    // Handle OPTIONS requests
+    svr.Options(".*", [](const httplib::Request&, httplib::Response& res) {
+        res.set_header("Access-Control-Allow-Origin", "*");
+        res.set_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        res.set_header("Access-Control-Allow-Headers", "Content-Type");
+    });
+
+    // ===== Serve Static Files =====
+    svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
+        ifstream f("public/index.html");
+        if (f.is_open()) {
+            stringstream buffer;
+            buffer << f.rdbuf();
+            res.set_content(buffer.str(), "text/html; charset=utf-8");
+        } else {
+            res.set_content("<!DOCTYPE html><html><body>File not found: public/index.html</body></html>", "text/html");
+        }
+    });
+
+    svr.Get("/script.js", [](const httplib::Request&, httplib::Response& res) {
+        ifstream f("public/script.js");
+        if (f.is_open()) {
+            stringstream buffer;
+            buffer << f.rdbuf();
+            res.set_content(buffer.str(), "application/javascript; charset=utf-8");
+        }
+    });
+
+    svr.Get("/style.css", [](const httplib::Request&, httplib::Response& res) {
+        ifstream f("public/style.css");
+        if (f.is_open()) {
+            stringstream buffer;
+            buffer << f.rdbuf();
+            res.set_content(buffer.str(), "text/css; charset=utf-8");
+        }
+    });
+
+    // ===== API Endpoints =====
     svr.Get("/api/get-tasks", [&](const httplib::Request&, httplib::Response& res) {
         lock_guard<mutex> lock(ds_mutex);
         json response;
@@ -227,62 +289,74 @@ int main() {
             response["tasks"].push_back(task);
         }
         response["current_task_index"] = index_dang_lam;
+        res.set_header("Access-Control-Allow-Origin", "*");
         res.set_content(response.dump(), "application/json");
+        cout << "[API] GET /api/get-tasks - " << ds_nhiemvu.size() << " tasks" << endl;
     });
 
-    // Endpoint: Bắt đầu nhiệm vụ
     svr.Post("/api/start-task", [&](const httplib::Request& req, httplib::Response& res) {
-        json request_body = json::parse(req.body);
-        int idx = request_body["index"];
+        res.set_header("Access-Control-Allow-Origin", "*");
+        try {
+            json request_body = json::parse(req.body);
+            int idx = request_body["index"];
 
-        lock_guard<mutex> lock(ds_mutex);
+            lock_guard<mutex> lock(ds_mutex);
 
-        if (idx < 0 || idx >= (int)ds_nhiemvu.size() || ds_nhiemvu[idx].trang_thai == HOAN_THANH) {
+            if (idx < 0 || idx >= (int)ds_nhiemvu.size() || ds_nhiemvu[idx].trang_thai == HOAN_THANH) {
+                json response;
+                response["success"] = false;
+                response["message"] = "Khong hop le!";
+                res.set_content(response.dump(), "application/json");
+                cout << "[API] POST /api/start-task - FAILED (invalid index)" << endl;
+                return;
+            }
+
+            if (index_dang_lam >= 0) {
+                ds_nhiemvu[index_dang_lam].trang_thai = HOAN_THANH;
+            }
+
+            index_dang_lam = idx;
+            ds_nhiemvu[idx].trang_thai = DANG_LAM;
+            dang_tam_dung = false;
+            da_ghi_log = false;
+            hop_le_hien_tai = true;
+
+            SetWindowPos(console_window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+            json response;
+            response["success"] = true;
+            response["message"] = "Bat dau nhiem vu: " + ds_nhiemvu[idx].ten;
+            res.set_content(response.dump(), "application/json");
+            cout << "[API] POST /api/start-task - Started: " << ds_nhiemvu[idx].ten << endl;
+        } catch (exception& e) {
             json response;
             response["success"] = false;
-            response["message"] = "Khong hop le!";
+            response["message"] = string(e.what());
             res.set_content(response.dump(), "application/json");
-            return;
+            cout << "[API] POST /api/start-task - ERROR: " << e.what() << endl;
         }
-
-        // Kết thúc nhiệm vụ hiện tại nếu có
-        if (index_dang_lam >= 0) {
-            ds_nhiemvu[index_dang_lam].trang_thai = HOAN_THANH;
-        }
-
-        index_dang_lam = idx;
-        ds_nhiemvu[idx].trang_thai = DANG_LAM;
-        dang_tam_dung = false;
-        da_ghi_log = false;
-        hop_le_hien_tai = true;
-
-        SetWindowPos(console_window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-
-        json response;
-        response["success"] = true;
-        response["message"] = "Bat dau nhiem vu: " + ds_nhiemvu[idx].ten;
-        res.set_content(response.dump(), "application/json");
     });
 
-    // Endpoint: Tạm dừng nhiệm vụ
     svr.Post("/api/pause-task", [&](const httplib::Request&, httplib::Response& res) {
         lock_guard<mutex> lock(ds_mutex);
         dang_tam_dung = true;
         json response;
         response["success"] = true;
+        res.set_header("Access-Control-Allow-Origin", "*");
         res.set_content(response.dump(), "application/json");
+        cout << "[API] POST /api/pause-task" << endl;
     });
 
-    // Endpoint: Tiếp tục nhiệm vụ
     svr.Post("/api/resume-task", [&](const httplib::Request&, httplib::Response& res) {
         lock_guard<mutex> lock(ds_mutex);
         dang_tam_dung = false;
         json response;
         response["success"] = true;
+        res.set_header("Access-Control-Allow-Origin", "*");
         res.set_content(response.dump(), "application/json");
+        cout << "[API] POST /api/resume-task" << endl;
     });
 
-    // Endpoint: Lấy trạng thái hiện tại
     svr.Get("/api/status", [&](const httplib::Request&, httplib::Response& res) {
         lock_guard<mutex> lock(ds_mutex);
         json response;
@@ -295,23 +369,13 @@ int main() {
         }
         
         response["all_completed"] = da_xong_het(ds_nhiemvu);
+        res.set_header("Access-Control-Allow-Origin", "*");
         res.set_content(response.dump(), "application/json");
     });
 
-    // Endpoint: Serve index.html
-    svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
-        ifstream f("public/index.html");
-        if (f.is_open()) {
-            stringstream buffer;
-            buffer << f.rdbuf();
-            res.set_content(buffer.str(), "text/html");
-        } else {
-            res.set_content("File not found", "text/plain");
-        }
-    });
-
     cout << "Server dang chay tren http://localhost:8080" << endl;
-    cout << "Nhan Ctrl+C de dung server..." << endl;
+    cout << "Mo tro duyệt web: http://localhost:8080" << endl;
+    cout << endl;
 
     svr.listen("localhost", 8080);
 

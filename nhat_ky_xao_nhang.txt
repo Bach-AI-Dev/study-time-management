@@ -38,3 +38,6 @@
 [Wed Apr  8 15:10:51 2026] Nhiem vu: Hoc Tieng Anh | Bi gian doan boi: nhiemvu.csv - _study_time_management - Visual Studio Code
 [Wed Apr  8 15:14:43 2026] Nhiem vu: Hoc Tieng Anh | Bi gian doan boi: main.cpp - _study_time_management - Visual Studio Code
 [Wed Apr  8 15:15:11 2026] Nhiem vu: Code C++ | Bi gian doan boi: AI code free t?t nh?t - Google Chrome
+[Wed Apr  8 17:47:01 2026] Nhiem vu: Hoc Tieng Anh | Bi gian doan boi: 
+[Wed Apr  8 17:47:05 2026] Nhiem vu: Hoc Tieng Anh | Bi gian doan boi: run.bat - _study_time_management - Visual Studio Code
+[Wed Apr  8 17:56:49 2026] Nhiem vu: Code C++ | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome

@@ -1,2 +1,4 @@
-Hoc Tieng Anh | Da lam: 20s | Trang thai: 2
-Code C++ | Da lam: 20s | Trang thai: 2
+Hoc Tieng Anh | Da lam: 30s | Trang thai: 2
+Code C++ | Da lam: 0s | Trang thai: 1
+Python Basics | Da lam: 0s | Trang thai: 0
+Lap Ke Hoach | Da lam: 0s | Trang thai: 0

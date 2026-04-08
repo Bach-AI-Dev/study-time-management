@@ -4,40 +4,43 @@ let currentTaskIndex = -1;
 let isPaused = false;
 let isDistracting = false;
 let distractionCount = 0;
+
 const API_BASE_URL = 'http://localhost:8080/api';
 
 // ================= DOM ELEMENTS =================
-const serverStatus = document.getElementById('serverStatus');
 const tasksList = document.getElementById('tasksList');
 const timerDisplay = document.getElementById('timerDisplay');
-const statusBox = document.getElementById('statusBox');
 const currentTaskName = document.getElementById('currentTaskName');
 const pauseBtn = document.getElementById('pauseBtn');
 const resumeBtn = document.getElementById('resumeBtn');
-const stopBtn = document.getElementById('stopBtn');
 const warningOverlay = document.getElementById('warningOverlay');
-const notification = document.getElementById('notification');
-const taskCounter = document.getElementById('taskCounter');
-const completedCount = document.getElementById('completedCount');
-const remainingCount = document.getElementById('remainingCount');
-const distractionCountEl = document.getElementById('distractionCount');
-const totalTimeEl = document.getElementById('totalTime');
-const progressFill = document.getElementById('progressFill');
 
 // ================= API CALLS =================
 async function fetchTasks() {
     try {
+        console.log('🔄 Fetching tasks...');
         const response = await fetch(`${API_BASE_URL}/get-tasks`);
-        if (!response.ok) throw new Error('Network error');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        
         const data = await response.json();
+        console.log('✅ Tasks received:', data);
+        
+        if (!data.tasks || data.tasks.length === 0) {
+            console.warn('⚠️ No tasks in response');
+            tasksList.innerHTML = '<div class="no-task-message">Không có nhiệm vụ trong CSV</div>';
+            return;
+        }
+        
         tasks = data.tasks;
         currentTaskIndex = data.current_task_index;
-        updateServerStatus(true);
         renderTasks();
         updateStats();
     } catch (error) {
-        console.error('Error fetching tasks:', error);
-        updateServerStatus(false);
+        console.error('❌ Error fetching tasks:', error);
+        tasksList.innerHTML = `<div class="no-task-message">❌ Lỗi: ${error.message}</div>`;
     }
 }
 
@@ -46,17 +49,16 @@ async function fetchStatus() {
         const response = await fetch(`${API_BASE_URL}/status`);
         if (!response.ok) throw new Error('Network error');
         const data = await response.json();
-        updateServerStatus(true);
         return data;
     } catch (error) {
         console.error('Error fetching status:', error);
-        updateServerStatus(false);
         return null;
     }
 }
 
 async function startTask(index) {
     try {
+        console.log('🚀 Starting task:', index);
         const response = await fetch(`${API_BASE_URL}/start-task`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -66,15 +68,10 @@ async function startTask(index) {
         if (data.success) {
             currentTaskIndex = index;
             isPaused = false;
-            distractionCount = 0;
             await fetchTasks();
-            showNotification('✅ ' + data.message);
-        } else {
-            showNotification('❌ ' + data.message, 'error');
         }
     } catch (error) {
         console.error('Error starting task:', error);
-        showNotification('❌ Lỗi khi bắt đầu nhiệm vụ', 'error');
     }
 }
 
@@ -83,12 +80,9 @@ async function pauseTask() {
         const response = await fetch(`${API_BASE_URL}/pause-task`, {
             method: 'POST'
         });
-        const data = await response.json();
-        if (data.success) {
-            isPaused = true;
-            updateControls();
-            showNotification('⏸ Đã tạm dừng');
-        }
+        await response.json();
+        isPaused = true;
+        updateControls();
     } catch (error) {
         console.error('Error pausing task:', error);
     }
@@ -99,33 +93,19 @@ async function resumeTask() {
         const response = await fetch(`${API_BASE_URL}/resume-task`, {
             method: 'POST'
         });
-        const data = await response.json();
-        if (data.success) {
-            isPaused = false;
-            updateControls();
-            showNotification('▶ Đã tiếp tục');
-        }
+        await response.json();
+        isPaused = false;
+        updateControls();
     } catch (error) {
         console.error('Error resuming task:', error);
     }
 }
 
-// ================= UI UPDATES =================
-function updateServerStatus(isOnline) {
-    if (isOnline) {
-        serverStatus.textContent = '🟢 Kết nối';
-        serverStatus.classList.add('online');
-        serverStatus.classList.remove('offline');
-    } else {
-        serverStatus.textContent = '🔴 Ngắt kết nối';
-        serverStatus.classList.add('offline');
-        serverStatus.classList.remove('online');
-    }
-}
-
+// ================= UI RENDERING =================
 function renderTasks() {
+    console.log('🎨 Rendering tasks:', tasks.length);
     if (tasks.length === 0) {
-        tasksList.innerHTML = '<div class="loading">Không có nhiệm vụ</div>';
+        tasksList.innerHTML = '<div class="no-task-message">Không có nhiệm vụ</div>';
         return;
     }
 
@@ -144,14 +124,11 @@ function renderTasks() {
                         ${isCompleted ? '✓ Hoàn thành' : isActive ? '⏱ Đang làm' : '○ Chưa làm'}
                     </div>
                 </div>
-                <div class="progress-container">
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar" style="width: ${Math.min(progress, 100)}%"></div>
-                    </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${Math.min(progress, 100)}%"></div>
                 </div>
                 <div class="task-time">
-                    <span>${task.thoi_gian_da_lam} / ${task.thoi_gian_giay} giây</span>
-                    <span>${Math.round(progress)}%</span>
+                    ${task.thoi_gian_da_lam} / ${task.thoi_gian_giay} giây (${Math.round(progress)}%)
                 </div>
                 <button 
                     class="start-btn" 
@@ -176,11 +153,8 @@ function updateTimer() {
     if (currentTaskIndex >= 0 && currentTaskIndex < tasks.length) {
         const task = tasks[currentTaskIndex];
         const remaining = Math.max(0, task.thoi_gian_giay - task.thoi_gian_da_lam);
-        const progress = (task.thoi_gian_da_lam / task.thoi_gian_giay) * 100;
-        
         timerDisplay.textContent = formatTime(remaining);
-        progressFill.style.width = progress + '%';
-
+        
         if (remaining === 0) {
             timerDisplay.classList.add('warning');
         } else {
@@ -188,61 +162,29 @@ function updateTimer() {
         }
     } else {
         timerDisplay.textContent = '00:00:00';
-        progressFill.style.width = '0%';
+        timerDisplay.classList.remove('warning');
     }
 }
 
 function updateStatusDisplay() {
     if (currentTaskIndex < 0) {
-        statusBox.className = 'status-box';
-        statusBox.innerHTML = '<div class="status-icon">⏳</div><div class="status-text">Chọn nhiệm vụ</div>';
         currentTaskName.textContent = '👋 Chọn một nhiệm vụ để bắt đầu';
         return;
     }
 
     const task = tasks[currentTaskIndex];
     currentTaskName.textContent = `📌 ${task.ten}`;
-
-    if (isPaused) {
-        statusBox.className = 'status-box focus';
-        statusBox.innerHTML = '<div class="status-icon">⏸</div><div class="status-text">Đang tạm dừng</div>';
-        timerDisplay.classList.remove('warning');
-    } else if (isDistracting) {
-        statusBox.className = 'status-box distraction';
-        statusBox.innerHTML = '<div class="status-icon">⚠️</div><div class="status-text">Đang xao nhãng!</div>';
-        timerDisplay.classList.add('warning');
-    } else {
-        statusBox.className = 'status-box focus';
-        statusBox.innerHTML = '<div class="status-icon">✅</div><div class="status-text">Đang tập trung</div>';
-        timerDisplay.classList.remove('warning');
-    }
 }
 
 function updateControls() {
     const hasActiveTask = currentTaskIndex >= 0;
     pauseBtn.disabled = !hasActiveTask || isPaused;
     resumeBtn.disabled = !hasActiveTask || !isPaused;
-    stopBtn.disabled = !hasActiveTask;
 }
 
 function updateStats() {
     const completed = tasks.filter(t => t.trang_thai === 2).length;
-    const remaining = tasks.length - completed;
-    const total = tasks.reduce((sum, t) => sum + t.thoi_gian_giay, 0);
-
-    taskCounter.textContent = `${completed}/${tasks.length}`;
-    completedCount.textContent = completed;
-    remainingCount.textContent = remaining;
-    distractionCountEl.textContent = distractionCount;
-    totalTimeEl.textContent = `Tổng: ${formatTime(total)}`;
-}
-
-function showNotification(message, type = 'success') {
-    notification.textContent = message;
-    notification.className = `notification show ${type}`;
-    setTimeout(() => {
-        notification.classList.remove('show');
-    }, 3000);
+    console.log(`📊 Stats: ${completed}/${tasks.length} completed`);
 }
 
 // ================= MAIN UPDATE LOOP =================
@@ -253,46 +195,37 @@ async function updateAllData() {
     currentTaskIndex = status.index_dang_lam;
     isPaused = status.dang_tam_dung;
 
-    // Handle distraction warning
     if (status.hop_le === false && currentTaskIndex >= 0 && !isPaused) {
-        if (!isDistracting) {
-            isDistracting = true;
-            distractionCount++;
-            warningOverlay.classList.add('active');
-        }
+        isDistracting = true;
+        warningOverlay.classList.add('active');
     } else {
-        if (isDistracting) {
-            isDistracting = false;
-            warningOverlay.classList.remove('active');
-        }
+        isDistracting = false;
+        warningOverlay.classList.remove('active');
     }
 
     updateTimer();
     updateStatusDisplay();
     updateControls();
     renderTasks();
-    updateStats();
 }
 
 // ================= EVENT LISTENERS =================
 pauseBtn.addEventListener('click', pauseTask);
 resumeBtn.addEventListener('click', resumeTask);
-stopBtn.addEventListener('click', () => {
-    if (currentTaskIndex >= 0) {
-        startTask(-1);
-    }
-});
 
 // ================= INITIALIZATION =================
 async function init() {
+    console.log('🚀 Initializing app...');
     await fetchTasks();
-    updateAllData();
+    await updateAllData();
     
-    // Update every 1 second
+    // Update mỗi 1 giây
     setInterval(updateAllData, 1000);
-
-    // Refresh tasks every 5 seconds
+    
+    // Refresh tasks mỗi 5 giây
     setInterval(fetchTasks, 5000);
+    
+    console.log('✅ App initialized');
 }
 
 // Start the app
