@@ -25,6 +25,21 @@ struct NhiemVu {
     vector<string> link_duoc_phep;
 };
 
+string xoa_ky_tu_thua(string chuoi) {
+    string ket_qua = "";
+    for (int i = 0; i < chuoi.length(); i++) {
+        if (chuoi[i] != '\r' && chuoi[i] != '\n') ket_qua += chuoi[i];
+    }
+    return ket_qua;
+}
+
+string chuyen_chu_thuong(string chuoi) {
+    for (int i = 0; i < chuoi.length(); i++) {
+        if (chuoi[i] >= 'A' && chuoi[i] <= 'Z') chuoi[i] = chuoi[i] + 32;
+    }
+    return chuoi;
+}
+
 // ================= GLOBAL STATE =================
 vector<NhiemVu> ds_nhiemvu;
 int index_dang_lam = -1;
@@ -36,12 +51,16 @@ HWND console_window = GetConsoleWindow();
 
 // ================= HỆ THỐNG & UTILS =================
 string lay_tieu_de_cua_so() {
-    char tieu_de[256];
     HWND h = GetForegroundWindow();
-    GetWindowTextA(h, tieu_de, sizeof(tieu_de));
-    return string(tieu_de);
-}
+    wchar_t w_tieu_de[512];
+    // Dùng GetWindowTextW để lấy tiếng Việt có dấu
+    GetWindowTextW(h, w_tieu_de, 512);
 
+    char c_tieu_de[1024];
+    // Dịch nó sang dạng string UTF-8
+    WideCharToMultiByte(CP_UTF8, 0, w_tieu_de, -1, c_tieu_de, 1024, NULL, NULL);
+    return string(c_tieu_de);
+}
 bool da_xong_het(vector<NhiemVu>& ds) {
     for (auto& nv : ds) {
         if (nv.trang_thai != HOAN_THANH) return false;
@@ -79,8 +98,9 @@ vector<NhiemVu> doc_file() {
             stringstream ss2(link);
             string tmp;
             while (getline(ss2, tmp, ';')) {
-                if (!tmp.empty())
-                    nv.link_duoc_phep.push_back(tmp);
+                tmp = xoa_ky_tu_thua(tmp);
+                tmp = chuyen_chu_thuong(tmp);
+                if (!tmp.empty()) nv.link_duoc_phep.push_back(tmp);
             }
 
             ds.push_back(nv);
@@ -104,6 +124,7 @@ void ghi_nhat_ky(string ten_nhiem_vu, string ung_dung_la) {
         time_t bay_gio = time(0);
         char* dt = ctime(&bay_gio);
         string s_dt = dt;
+        if (s_dt.length() > 0) s_dt.pop_back();
         if (!s_dt.empty()) s_dt.pop_back();
 
         f << "[" << s_dt << "] Nhiem vu: " << ten_nhiem_vu 
@@ -148,6 +169,7 @@ void thread_kiem_tra_xao_nhang() {
 
             HWND curr = GetForegroundWindow();
             string title = lay_tieu_de_cua_so();
+            title = chuyen_chu_thuong(title); // Thêm dòng này vào
             bool hop_le = false;
 
             for (auto& ok : ds_nhiemvu[index_dang_lam].link_duoc_phep) {

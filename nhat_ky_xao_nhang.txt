@@ -41,3 +41,38 @@
 [Wed Apr  8 17:47:01 2026] Nhiem vu: Hoc Tieng Anh | Bi gian doan boi: 
 [Wed Apr  8 17:47:05 2026] Nhiem vu: Hoc Tieng Anh | Bi gian doan boi: run.bat - _study_time_management - Visual Studio Code
 [Wed Apr  8 17:56:49 2026] Nhiem vu: Code C++ | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Wed Apr  8 20:14:54 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Wed Apr  8 20:15:04 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: nhiemvu.csv - _study_time_management - Visual Studio Code
+[Wed Apr  8 20:15:17 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: Task Manager
+[Wed Apr  8 20:16:41 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: nhiemvu.csv - _study_time_management - Visual Studio Code
+[Wed Apr  8 20:16:44 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: nhiemvu.csv - _study_time_management - Visual Studio Code
+[Wed Apr  8 20:16:49 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: 
+[Wed Apr  8 20:22:49 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: nhiemvu.csv - _study_time_management - Visual Studio Code
+[Wed Apr  8 20:22:55 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: Zalo
+[Wed Apr  8 20:23:03 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: nhiemvu.csv - _study_time_management - Visual Studio Code
+[Wed Apr  8 20:25:59 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: Zalo
+[Wed Apr  8 20:26:05 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: 
+[Wed Apr  8 20:26:13 2026] Nhiem vu: hoc_toan_roi_rac | Bi gian doan boi: Zalo
+[Fri Apr 10 16:40:17 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 16:41:38 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 16:41:48 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 16:41:50 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 16:42:26 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 16:42:33 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: run
+[Fri Apr 10 16:42:46 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: ChatGPT - Google Chrome
+[Fri Apr 10 16:42:56 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 16:43:01 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 16:44:23 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 16:46:18 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 16:46:23 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Task Switching
+[Fri Apr 10 16:46:28 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 16:47:00 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: run
+[Fri Apr 10 16:47:08 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 17:07:05 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 17:07:11 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 17:07:14 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 17:07:18 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Qu?n Lý Nang Su?t - Productivity Manager - Google Chrome
+[Fri Apr 10 17:09:03 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Bài t?p - Google Chrome
+[Fri Apr 10 17:18:04 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: Google D?ch - https://translate.google.com/ - Google Chrome
+[Fri Apr 10 17:19:48 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: 
+[Fri Apr 10 17:20:02 2026] Nhiem vu: hoc_lap_trinh | Bi gian doan boi: _study_time_management
